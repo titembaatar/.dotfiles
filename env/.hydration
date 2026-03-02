@@ -2,4 +2,4 @@
 
 tmux new-window -dn scratch
 clear
-vim
+nvim
