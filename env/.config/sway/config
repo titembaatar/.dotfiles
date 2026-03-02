@@ -36,7 +36,10 @@ smart_gaps on
 default_border pixel 2
 default_floating_border normal
 gaps inner 4
-seat seat0 xcursor_theme phinger-cursors-light 40
+seat seat0 {
+	xcursor_theme phinger-cursors-light 40
+	hide_cursor 5000
+}
 input "type:keyboard" {
   xkb_layout us
   xkb_options compose:ralt
@@ -54,7 +57,11 @@ output $l1 {
 	bg /mnt/files/pictures/wallpapers/saran_h_1.jpg fill
 	resolution 1920x1080 position 0,0
 }
-
+workspace 1 output $d1
+workspace 2 output $d1
+workspace 3 output $d1
+workspace 4 output $d1
+workspace 5 output $d1
 workspace 6 output $d2 layout splitv
 workspace 7 output $d2 layout splitv
 workspace 8 output $d2 layout splitv
@@ -62,17 +69,21 @@ workspace 9 output $d2 layout splitv
 workspace 0 output $d2 layout splitv
 
 for_window [window_role="pop-up|bubble|dialog"] floating enable
-for_window [window_type="dialog"]               floating enable
-for_window [title="sessioniser"]                floating enable, fullscreen enable
-for_window [class="MEGAsync"]                   floating enable
+for_window [window_type="dialog"] floating enable
+for_window [class="MEGAsync"] floating enable
+for_window [title="sessioniser"] {
+	floating enable
+	resize set height 480
+	resize set width 854
+}
 
-assign [title="tmux"]     workspace 1
-assign [app_id="firefox"] workspace 2
-assign [class="steam"]    workspace 3
-assign [class="resolve"]  workspace 4
-assign [class="MEGAsync"] workspace 5
-assign [app_id="zen"]     workspace 6
-assign [title="rmpc"]     workspace 6
+assign [title="tmux"]      workspace 1
+assign [app_id="hfirefox"] workspace 2
+assign [class="steam"]     workspace 3
+assign [class="resolve"]   workspace 4
+assign [class="MEGAsync"]  workspace 5
+assign [app_id="vfirefox"] workspace 6
+assign [title="rmpc"]      workspace 6
 
 # keybinds
 
@@ -127,12 +138,12 @@ bindsym {
 	--to-code $mod+s mode $search
 
 	$mod+Return exec $term --title=tmux -e tmux new -A -s home
-	$mod+b      exec $browser
+	$mod+b      exec firefox --name="hfirefox"
 	$mod+d      exec $term --title=sessioniser -e $fzf-drun
 	$mod+m      exec $music
 	$mod+e      exec /opt/resolve/bin/resolve
 
-	$mod+backslash  exec zen-browser
+	$mod+backslash  exec $browser --name="vfirefox"
 	$mod+bar        exec steam
 	$mod+braceleft  exec $pob
 	$mod+braceright exec $pob2
