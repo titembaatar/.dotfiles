@@ -41,8 +41,10 @@ seat seat0 {
 	hide_cursor 5000
 }
 input "type:keyboard" {
-  xkb_layout us
-  xkb_options compose:ralt
+	repeat_delay 200
+	repeat_rate 35
+	xkb_layout us
+	xkb_options compose:ralt
 }
 
 output $d1 {
