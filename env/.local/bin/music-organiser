@@ -1,46 +1,33 @@
 #!/usr/bin/env bash
 
-music_library="/mnt/data/media/music"
-dl_dir=$HOME/Downloads
-tmp_dir=$(mktemp -d)
-extract_dir="$tmp_dir/extract"
-organised_dir="$tmp_dir/organised"
-mkdir -p "$extract_dir" "$organised_dir"
-
-trap 'rm -rf "$tmp_dir"' EXIT
-
-log() {
-	local log_level=$1 log_msg=$2
-
-	printf "[%s] %s\n" "$log_level" "$log_msg"
-}
+declare MUSIC_ROOT="/mnt/data/media/music"
+declare DIR=${1:-$HOME/dl} TMP_EXTRACT TMP_ORGANISED
+declare ARTIST_NAME="unknown" ALBUM_DATE="0000" ALBUM_NAME="unknown" \
+	TRACK_TITLE="unknown" TRACK_INDEX="00"
 
 extract_zips() {
 	while read -r zip; do
 		local dir_name
 		dir_name=$(basename "$zip" .zip)
-		unzip -q -o "$zip" -d "$extract_dir/$dir_name"
-		log "INFO" "$dir_name.zip unzipped."
-	done < <(find "$dl_dir" -maxdepth 1 -name "*.zip")
+		unzip -q -o "$zip" -d "$TMP_EXTRACT/$dir_name"
+	done < <(find "$DIR" -maxdepth 1 -name "*.zip")
 }
 
 sanitize() {
-	local val=${1,,}
-	val=${val//[\/\?\:]/_}
-	printf "%s" "${val// /_}"
+	local s=${1,,}
+	s=${s//[\/\?\:]/_}
+	printf "%s" "${s// /_}"
 }
 
 parse_flac() {
 	local flac=$1
-	artist="unknown" date="0000" album="unknown" song="unknown" i="00"
-
 	while IFS='=' read -r key value; do
 		case "${key}" in
-			ALBUMARTIST) artist=$(sanitize "$value") ;;
-			ALBUM)       album=$(sanitize "$value") ;;
-			DATE)        date=${value%%-*} ;;
-			TITLE)       song=$(sanitize "$value") ;;
-			TRACKNUMBER) i=$(printf "%02d" "${value%/*}") ;;
+			ALBUMARTIST) ARTIST_NAME=$(sanitize "$value");;
+			ALBUM)       ALBUM_NAME=$(sanitize "$value");;
+			DATE)        ALBUM_DATE=${value%%-*};;
+			TITLE)       TRACK_TITLE=$(sanitize "$value");;
+			TRACKNUMBER) TRACK_INDEX=$(printf "%02d" "${value%/*}");;
 		esac
 	done < <(metaflac --show-tag=ALBUMARTIST --show-tag=ALBUM \
 		--show-tag=DATE --show-tag=TITLE --show-tag=TRACKNUMBER \
@@ -49,16 +36,11 @@ parse_flac() {
 
 process_flac() {
 	local flac=$1
-
+	local album_dir="$TMP_ORGANISED/$ARTIST_NAME/${ALBUM_DATE}.$ALBUM_NAME"
+	local song_file="$ARTIST_NAME.$ALBUM_NAME.${TRACK_INDEX}.$TRACK_TITLE.flac"
 	parse_flac "$flac"
-
-
-	local album_dir="$organised_dir/$artist/${date}_$album"
 	mkdir -p "$album_dir"
-
-	local song_file="[$artist] [${date}_$album] ${i}_$song.flac"
 	mv "$flac" "$album_dir/$song_file"
-
 	if [[ ! -f "$album_dir/cover.jpg" ]]; then
 		find "$(dirname "$flac")" -maxdepth 1 -type f \
 			\( -iname "*.jpg" -o -iname "*.png" \) \
@@ -66,23 +48,21 @@ process_flac() {
 	fi
 }
 
-process_flacs() {
+main() {
+	if ! command -v metaflac &>/dev/null; then
+		sudo dnf install -y flac &>/dev/null
+	fi
+
+	TMP_EXTRACT=$(mktemp -d)
+	TMP_ORGANISED=$(mktemp -d)
+	trap 'rm -rf "$TMP_EXTRACT" "$TMP_ORGANISED"' EXIT
+	extract_zips
 	while read -d '' -r flac_file; do
 		process_flac "$flac_file"
-	done< <(find "$extract_dir" -type f -name "*.flac" -print0)
-}
+	done< <(find "$TMP_EXTRACT" -type f -name "*.flac" -print0)
 
-main() {
-	extract_zips
-
-	command -v metaflac &>/dev/null || sudo dnf install -y flac &>/dev/null
-
-	process_flacs
-
-	log "INFO" "moving files to $music_library"
-	cp -rn "$organised_dir"/* "$music_library"
-
-	find "$dl_dir" -maxdepth 1 -name "*.zip" -delete
+	cp -rn "$TMP_ORGANISED"/* "$MUSIC_ROOT"
+	find "$DIR" -maxdepth 1 -name "*.zip" -delete
 }
 
 main
