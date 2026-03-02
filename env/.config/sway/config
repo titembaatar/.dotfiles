@@ -73,11 +73,7 @@ workspace 0 output $d2 layout splitv
 for_window [window_role="pop-up|bubble|dialog"] floating enable
 for_window [window_type="dialog"] floating enable
 for_window [class="MEGAsync"] floating enable
-for_window [title="sessioniser"] {
-	floating enable
-	resize set height 480
-	resize set width 854
-}
+for_window [title="sessioniser"] floating enable, resize set height 480, resize set width 854
 
 assign [title="tmux"]      workspace 1
 assign [app_id="hfirefox"] workspace 2
