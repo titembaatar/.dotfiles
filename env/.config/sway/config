@@ -76,11 +76,10 @@ for_window [class="MEGAsync"] floating enable
 for_window [title="sessioniser"] floating enable, resize set height 480, resize set width 854
 
 assign [title="tmux"]      workspace 1
-assign [app_id="hfirefox"] workspace 2
+assign [app_id="firefox"]  workspace 2
 assign [class="steam"]     workspace 3
 assign [class="resolve"]   workspace 4
 assign [class="MEGAsync"]  workspace 5
-assign [app_id="vfirefox"] workspace 6
 assign [title="rmpc"]      workspace 6
 
 # keybinds
@@ -136,12 +135,12 @@ bindsym {
 	--to-code $mod+s mode $search
 
 	$mod+Return exec $term --title=tmux -e tmux new -A -s home
-	$mod+b      exec firefox --name="hfirefox"
+	$mod+b      exec firefox
 	$mod+d      exec $term --title=sessioniser -e $fzf-drun
 	$mod+m      exec $music
 	$mod+e      exec /opt/resolve/bin/resolve
 
-	$mod+backslash  exec $browser --name="vfirefox"
+	$mod+backslash  exec $browser
 	$mod+bar        exec steam
 	$mod+braceleft  exec $pob
 	$mod+braceright exec $pob2
