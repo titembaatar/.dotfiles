@@ -503,6 +503,7 @@ main() {
 	set_stow             || log err "set_stow() failed"
 	set_hostname         || log err "set_hostname() failed"
 	set_wheeler          || log err "set_wheeler() failed"
+	set_no_wakeup        || log err "set_no_wakeup() failed"
 	set_mounts           || log err "set_mounts() failed"
 	set_ssh              || log err "set_ssh() failed"
 	set_git              || log err "set_git() failed"
