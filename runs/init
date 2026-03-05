@@ -362,21 +362,6 @@ install_others() {
 		if ! command -v rmpc &>/dev/null; then
 			cargo install rmpc --locked
 		fi
-
-		# keyd
-		if ! command -v keyd &>/dev/null; then
-			sudo mkdir -p /etc/keyd
-			sudo ln -fs "$ENV_DIR/.config/keyd/default.conf" \
-				/etc/keyd/default.conf
-
-			local keyd_dir="$HOME/src/keyd"
-			mkdir -p "$keyd_dir"
-			git clone "https://github.com/rvaiya/keyd.git" "$keyd_dir"
-			cd "$keyd_dir" || log err "Could not cd into $keyd_dir"
-			make && sudo make install
-
-			sudo systemctl enable --now keyd
-		fi
 	fi
 
 	log suc "Others softwares have been installed"
