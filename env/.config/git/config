@@ -1,0 +1,51 @@
+[user]
+	email = etienne@titem.top
+	name = titembaatar
+
+[url "git@codeberg.org:titembaatar/"]
+	insteadOf = "tit:"
+
+[url "git@codeberg.org:"]
+	insteadOf = "cb:"
+
+[url "git@github.com:"]
+	insteadOf = "gh:"
+
+[core]
+	whitespace = error
+
+[init]
+	defaultBranch = main
+
+[status]
+	branch = true
+	showStash = true
+
+[diff]
+	context = 3
+	renames = copies
+	interHunkContext = 10
+
+[push]
+	autoSetupRemote = true
+	default = current
+	followTags = true
+
+[pull]
+	default = current
+	rebase = true
+
+[rebase]
+	autoStash = true
+	missingCommitsCheck = warn
+
+[commit]
+	abbrevCommit = true
+	graphColors = cyan,blue,magenta,yellow,green,red
+
+[color "decorate"]
+	HEAD = red
+	branch = yellow
+	tag = blue
+	remoteBranch = magenta
+
