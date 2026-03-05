@@ -4,6 +4,7 @@ bat
 btop
 chafa
 mpd
+copr:alternateved/keyd
 arch:keyd
 arch:rmpc
 
