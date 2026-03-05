@@ -13,8 +13,9 @@ declare RUNS_DIR="$DOTFILES_DIR/runs"
 declare LISTS_DIR="$DOTFILES_DIR/lists"
 declare ASSETS_DIR="$DOTFILES_DIR/assets"
 
-declare YN_AI YN_PASSWORDLESS YN_WHEEL_GROUP YN_HOSTNAME YN_GIT YN_STOW
-declare GIT_USER GIT_MAIL HOST_NAME
+declare YN_AI YN_PASSWORDLESS YN_WHEEL_GROUP YN_HOSTNAME YN_GIT YN_STOW \
+	YN_NO_WAKEUP
+declare HOST_NAME NO_WAKEUP_DEVICE
 declare DISTRO GPU_TYPE
 
 log() {
@@ -73,10 +74,22 @@ get_var() {
 		while [[ -z $GIT_USER ]]; do
 			ask "Enter ${MAG}git user.name${NOC}: " GIT_USER
 		done
+	until [[ ${YN_NO_WAKEUP,,} =~ ^(y|yes|n|no)$ ]]; do
+		ask "Disable ${MAG}wakeup from sleep${NOC} from mouse/trackpad? [y/n] " YN_NO_WAKEUP
+		[[ ! ${YN_NO_WAKEUP,,} =~ ^(y|yes)$ ]] && continue
 
-		until [[ $GIT_MAIL == *@*.* ]]; do
-			ask "Enter ${MAG}git user.email${NOC}: " GIT_MAIL
+		local devices="mouse|trackpad|touchpad|pointer|receiver"
+		mapfile -t raw_list < <(lsusb | grep -iE "$devices")
+		mapfile -t devices_list < <(echo "${raw_list[@]}" | cut -d' ' -f7-)
+
+		local PS3="Which device? "
+		select name in "${devices_list[@]}"; do
+			[[ -z "$name" ]] && continue
+
+			NO_WAKEUP_DEVICE=$(echo "${raw_list[$((REPLY - 1))]}" | awk '{print $6}')
+			break
 		done
+
 	done
 
 	until [[ ${YN_AI,,}  =~ ^(y|yes|n|no)$ ]]; do
@@ -165,6 +178,23 @@ set_wheeler() {
 		| sudo tee "$user_file" &>/dev/null
 	sudo chmod 0440 "$user_file"
 	log suc "Passwordless sudo has been setup for $MAG$USER$NOC"
+}
+
+set_no_wakeup() {
+	[[ ! ${YN_NO_WAKEUP,,} =~ ^(y|yes)$ ]] && return 0
+
+	log inf 'Setting up no wake up from sleep'
+	local no_wakeup_file="/etc/udev/rules.d/90-usb-wakeup.rules"
+	local vendor_id=${NO_WAKEUP_DEVICE%:*}
+	local product_id=${NO_WAKEUP_DEVICE#*:}
+	printf '%s' 'ACTION=="add", SUBSYSTEM=="usb", DRIVERS=="usb", ' \
+		"ATTRS{idVendor}==\"$vendor_id\", " \
+		"ATTRS{idProduct}==\"$product_id\", " \
+		'ATTR{power/wakeup}="disabled"' \
+		| sudo tee "$no_wakeup_file" $>/dev/null
+	sudo chmod 0440 "$no_wakeup_file"
+	sudo udevadm control --reload-rules
+	log suc 'No wake up from sleep has been setup'
 }
 
 set_mounts() {
