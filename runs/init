@@ -71,9 +71,8 @@ get_var() {
 	until [[ ${YN_GIT,,} =~ ^(y|yes|n|no)$ ]]; do
 		ask "Set ${MAG}git${NOC}? [y/n] " YN_GIT
 		[[ ! ${YN_GIT,,} =~ ^(y|yes)$ ]] && continue
-		while [[ -z $GIT_USER ]]; do
-			ask "Enter ${MAG}git user.name${NOC}: " GIT_USER
-		done
+	done
+
 	until [[ ${YN_NO_WAKEUP,,} =~ ^(y|yes|n|no)$ ]]; do
 		ask "Disable ${MAG}wakeup from sleep${NOC} from mouse/trackpad? [y/n] " YN_NO_WAKEUP
 		[[ ! ${YN_NO_WAKEUP,,} =~ ^(y|yes)$ ]] && continue
@@ -243,9 +242,6 @@ set_git() {
 	[[ ! ${YN_GIT,,} =~ ^(y|yes)$ ]] && return 0
 
 	log inf "Setting up git"
-	git config --global user.name "$GIT_USER"
-	git config --global user.email "$GIT_MAIL"
-
 	while read -r host; do
 		local ssh_config="$HOME/.ssh/config"
 		grep -q "Host $host" "$ssh_config" && continue
