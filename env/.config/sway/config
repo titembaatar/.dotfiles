@@ -131,11 +131,28 @@ mode $search {
 	}
 }
 
+set $work "[v]ideo [m]inia"
+mode $work {
+	bindsym --to-code {
+		v       exec ~/.local/bin/start_work video
+		m       exec ~/.local/bin/start_work minia
+
+		Return  mode "default"
+		Escape  mode "default"
+		$mod+s  mode "default"
+	}
+	bindsym --release {
+		v       mode "default"
+		m       mode "default"
+	}
+}
+
 bindsym {
 	# PERSONAL KEYMAPS
 	$mod+r           mode "resize"
 	--to-code $mod+x mode $exit
 	--to-code $mod+s mode $search
+	--to-code $mod+u mode $work
 
 	$mod+Return exec $term --title=tmux -e tmux new -A -s home
 	$mod+b      exec firefox
