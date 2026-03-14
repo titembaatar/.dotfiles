@@ -1,4 +1,3 @@
 #!/usr/bin/env bash
 
-roaming="$HOME/.wine/drive_c/users/titem/AppData/Roaming"
-wine "$roaming/Path of Building Community/Path of Building.exe"
+wine "$HOME/src/PathOfBuildingCommunity-Setup.exe"
