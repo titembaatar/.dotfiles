@@ -75,12 +75,15 @@ for_window [window_type="dialog"] floating enable
 for_window [class="MEGAsync"] floating enable
 for_window [title="sessioniser"] floating enable, resize set height 480, resize set width 854
 
-assign [title="tmux"]      workspace 1
-assign [app_id="firefox"]  workspace 2
-assign [class="steam"]     workspace 3
-assign [class="resolve"]   workspace 4
-assign [class="MEGAsync"]  workspace 5
-assign [title="rmpc"]      workspace 6
+assign [title="tmux"]            workspace 1
+assign [app_id="firefox"]        workspace 2
+assign [class="resolve"]         workspace 3
+assign [app_id="blender"]        workspace 3
+assign [app_id="gimp"]           workspace 4
+assign [class="steam"]           workspace 5
+assign [class="MEGAsync"]        workspace 5
+assign [title="rmpc"]            workspace 6
+assign [class="FortnitePorting"] workspace 7
 
 # keybinds
 
