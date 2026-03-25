@@ -3,7 +3,7 @@ if [[ -f /usr/share/git-core/contrib/completion/git-prompt.sh ]]; then
 fi
 
 export GIT_PS1_SHOWDIRTYSTATE=1
-export PS1='\[\e[35m\]\u\[\e[0m\] \[\e[34m\]\w\[\e[33m\] $(__git_ps1 " %s")\[\e[0m\] \[\e[36m\];\[\e[0m\] '
+export PS1='\[\e[35m\]\u\[\e[0m\] \[\e[34m\]\w\[\e[33m\] $(__git_ps1 "%s")\[\e[0m\]\n\[\e[36m\];\[\e[0m\] '
 
 alias sway="sway --unsupported-gpu"
 
