@@ -150,6 +150,18 @@ set_stow() {
 
 }
 
+set_firefox(){
+	log inf "Setting up firefox"
+	local profile
+	profile=$(grep 'Name=' "$ASSETS_DIR/firefox/profiles.ini" | cut -d '=' -f2)
+	local firefox_dir="$HOME/.mozilla/firefox"
+	local profile_dir="$firefox_dir/$profile"
+	mkdir -p "$profile_dir"
+	ln -r "$ASSETS_DIR/firefox/profiles.ini" "$firefox_dir/profiles.ini"
+	ln -r "$ASSETS_DIR/firefox/$profile/user.js" "$profile_dir/user.js"
+	log inf "Firefox has been setup"
+}
+
 set_hostname() {
 	[[ ! ${YN_HOSTNAME,,} =~ ^(y|yes)$ ]] && return 0
 
