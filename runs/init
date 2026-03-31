@@ -13,7 +13,7 @@ declare RUNS_DIR="$DOTFILES_DIR/runs"
 declare LISTS_DIR="$DOTFILES_DIR/lists"
 declare ASSETS_DIR="$DOTFILES_DIR/assets"
 
-declare YN_AI YN_PASSWORDLESS YN_WHEEL_GROUP YN_HOSTNAME YN_GIT YN_STOW \
+declare YN_PASSWORDLESS YN_WHEEL_GROUP YN_HOSTNAME YN_GIT YN_STOW \
 	YN_NO_WAKEUP
 declare HOST_NAME NO_WAKEUP_DEVICE
 declare DISTRO GPU_TYPE
@@ -89,10 +89,6 @@ get_var() {
 			break
 		done
 
-	done
-
-	until [[ ${YN_AI,,}  =~ ^(y|yes|n|no)$ ]]; do
-		ask "Install ${MAG}local AI models${NOC}? [y/n] " YN_AI
 	done
 
 	# FIXME probably doesn't work with integrated GPU + GPU ? IDK
@@ -313,30 +309,6 @@ install_pkgs() {
 	log suc "Packages have been installed"
 }
 
-install_ai() {
-	[[ ! ${YN_AI,,} =~ ^(y|yes)$ ]] && return 0
-
-	log inf "Installing AI local models"
-	pkgs_in ollama
-
-	local models_dir="$ENV_DIR/.config/ollama/modelfiles"
-	while read -r model; do
-		ollama serve &>/dev/null
-		ollama pull "$model"
-		local model_16="$models_dir/Modelfile_$model"
-		[[ ! -f $model_16 ]] && printf 'FROM %s\nPARAMETER num_ctx 16384' \
-			"$model" > "$model_16"
-		ollama create "$model-16k" -f "$model_16"
-		ollama rm "$model"
-	done < "$LISTS_DIR/ai_models"
-
-	if ! command -v opencode &>/dev/null; then
-		curl -fsSL https://opencode.ai/install | bash
-	fi
-
-	log suc "AI local models have been install"
-}
-
 install_font() {
 	if fc-list : family | grep -qi "iosevka nerd font"; then
 		log inf "Custom Iosevka font already installed."
@@ -523,7 +495,6 @@ main() {
 	install_pkgs         || log err "install_pkgs() failed"
 	install_others       || log err "install_others() failed"
 	install_font         || log err "install_font() failed"
-	install_ai           || log err "install_ai() failed"
 	install_post         || log err "install_post() failed"
 
 	log inf "Don't forget to setup ${MAG}codeberg/github ssh${NOC}"
