@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+
+OUTPUT_EXT="mov"
+PREFIX="converted_"
+TARGET_DIR="."
+FILE_MODE=false
+CURRENT_INDEX=0
+TOTAL_FILES=0
+FILES_TO_PROCESS=()
+
+function print_help() {
+	echo "Usage: video-convert [OPTIONS]..."
+	echo "OPTIONS:"
+	echo "	-f, --file	Process a single video file"
+	echo "	-d, --dir	Process all video files in a directory (default: ./)"
+	echo "	-o, --output	Output file extension (default: mov)"
+	echo "	-p, --prefix	Prefix for output files (default: 'converted_')"
+	echo "	-h, --help	Display this help message"
+}
+
+while [[ "$#" -gt 0 ]]; do
+	case $1 in
+		-f|--file) FILE_PATH="$2"; FILE_MODE=true; shift ;;
+		-d|--dir) TARGET_DIR="$2"; shift ;;
+		-o|--output) OUTPUT_EXT="${2#.}" ; shift ;;
+		-p|--prefix) PREFIX="$2"; shift ;;
+		-h|--help) print_help; exit 0 ;;
+		*) echo "Unknown parameter passed: $1"; print_help; exit 1 ;;
+	esac
+	shift
+done
+
+function draw_bar() {
+	local status=$1 index=$2 total=$3 percent=$4 bar
+	local filled=$(( percent / 5 ))
+	local empty=$(( 20 - filled ))
+	bar=$(printf "%${filled}s" | tr ' ' '#')$(printf "%${empty}s" | tr ' ' ' ')
+
+	printf "\r\e[K%s | [%d/%d] | [%s] | %03d%%" \
+		"$status" "$index" "$total" "$bar" "$percent"
+	}
+
+function convert_file() {
+	local dir filename duration filename_no_ext output
+	local input="$1"
+
+	filename=$(basename -- "$input")
+	dir=$(dirname -- "$input")
+	filename_no_ext="${filename%.*}"
+	output="${dir}/${PREFIX}${filename_no_ext}.${OUTPUT_EXT}"
+
+	((CURRENT_INDEX++))
+
+	duration=$(ffprobe -v error -show_entries format=duration \
+		-of default=noprint_wrappers=1:nokey=1 "$input")
+	[[ -z "$duration" || "$duration" == "N/A" ]] && duration=1
+
+	ffmpeg -i "$input" -c:v copy -c:a pcm_s16le -ar 48000 "$output" \
+		-progress pipe:1 -nostats -hide_banner -loglevel error \
+		| while read -r line; do
+
+		if [[ $line == out_time_us=* ]]; then
+			local current_time_us="${line#*=}"
+			local current_time_s=$((current_time_us / 1000000))
+			local percent=$(( current_time_s * 100 / ${duration%.*} ))
+			[[ $percent -gt 100 ]] && percent=100
+
+			draw_bar "Converting..." "$CURRENT_INDEX" "$TOTAL_FILES" "$percent"
+		fi
+	done
+
+	draw_bar "Converted !  " "$CURRENT_INDEX" "$TOTAL_FILES" 100
+	printf "\n"
+}
+
+
+if [[ $FILE_MODE == true ]]; then
+	if [[ ! -f $FILE_PATH ]]; then
+		echo "[ERROR] File '$FILE_PATH' not found."
+		exit 1
+	fi
+
+	FILES_TO_PROCESS+=("$FILE_PATH")
+else
+	if [[ ! -d $TARGET_DIR ]]; then
+		echo "[ERROR] Directory '$TARGET_DIR' not found."
+		exit 1
+	fi
+
+	for f in "$TARGET_DIR"/*.{mp4,mkv,avi,mov}; do
+		[[ -e "$f" ]] && FILES_TO_PROCESS+=("$f")
+	done
+fi
+
+TOTAL_FILES=${#FILES_TO_PROCESS[@]}
+
+if [[ $TOTAL_FILES -eq 0 ]]; then
+	echo "No files found to process."
+	exit 0
+fi
+
+# Run the conversion
+for file in "${FILES_TO_PROCESS[@]}"; do
+	convert_file "$file"
+done
