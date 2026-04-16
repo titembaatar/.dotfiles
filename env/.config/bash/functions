@@ -35,5 +35,10 @@ function get_git_info() {
 
 function get_git_prompt() {
 	get_git_info
-	echo "${YE}${GIT_BRANCH}${GIT_DIRTY}${NC}${RE}${GIT_BEHIND}${NC}${GR}${GIT_AHEAD}${NC}"
+	if [[ -z $GIT_BRANCH ]]; then
+		echo ""
+		return 0
+	fi
+
+	echo "${YE}${GIT_BRANCH}${GIT_DIRTY}${NC}${RE}${GIT_BEHIND}${NC}${GR}${GIT_AHEAD}${NC} "
 }
