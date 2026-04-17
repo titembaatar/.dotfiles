@@ -1,9 +1,12 @@
-if [[ -f $HOME/.config/bash/functions ]]; then
-	source "$HOME/.config/bash/functions"
-fi
+[[ -f  $HOME/.config/bash/functions ]] && source "$HOME"/.config/bash/functions
 
-PS1="${MA}\u${NC} ${BU}\w${NC} $(get_git_prompt)\n${CY}# ${NC}"
-export PS1
+__prompt_command() {
+    local git_prompt
+    git_prompt=$(get_git_prompt)
+    PS1="${MA}\u${NC} ${BU}\w${NC} ${git_prompt}${CY}:${NC} "
+}
+
+PROMPT_COMMAND=__prompt_command
 
 alias sway="sway --unsupported-gpu"
 
@@ -11,7 +14,7 @@ alias ls="ls --color=auto --group-directories-first -Al"
 alias lzg="lazygit"
 alias lzd="lazydocker"
 
-alias rbash="source $HOME/.bashrc"
+alias rbash="source ~/.bashrc"
 alias rdns="sudo systemctl restart systemd-resolved"
 
 alias mdu="du -h --max-depth=1 ./"

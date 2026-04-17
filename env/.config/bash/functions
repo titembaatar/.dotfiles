@@ -1,44 +1,40 @@
 #!/usr/bin/env bash
 
-declare GIT_BRANCH GIT_DIRTY GIT_AHEAD GIT_BEHIND
-declare BL="\e[0;30m\]"
-declare RE="\e[0;31m\]"
-declare GR="\e[0;32m\]"
-declare YE="\e[0;33m\]"
-declare BU="\e[0;34m\]"
-declare MA="\e[0;35m\]"
-declare CY="\e[0;36m\]"
-declare WH="\e[0;37m\]"
-declare NC="\e[0m\]"
+BL="\e[0;30m" RE="\e[0;31m" GR="\e[0;32m" YE="\e[0;33m" BU="\e[0;34m"
+MA="\e[0;35m" CY="\e[0;36m" WH="\e[0;37m" NC="\e[0m"
+GIT_BRANCH="" GIT_DIRTY="" GIT_AHEAD="" GIT_BEHIND=""
 
-function get_git_info() {
-    local git_status
-    git_status=$(git status --porcelain=v2 --branch 2>/dev/null)
-    [[ -z "$git_status" ]] && return
+get_git_info() {
+	GIT_BRANCH=""
+	GIT_DIRTY=""
+	GIT_AHEAD=""
+	GIT_BEHIND=""
 
-    GIT_BRANCH=$(echo "$git_status" | grep "^# branch.head" | cut -d' ' -f3)
+	local git_status
+	git_status=$(git status --porcelain=v2 --branch 2>/dev/null)
+	[[ -z "$git_status" ]] && return 1
 
-    if echo "$git_status" | grep -qv "^#"; then
-        GIT_DIRTY=" *"
-    fi
+	GIT_BRANCH=$(echo "$git_status" | awk '/^# branch.head/ {print $3}')
 
-    local git_ab
-    git_ab=$(echo "$git_status" | grep "^# branch.ab")
-    if [[ -n "$git_ab" ]]; then
-        local ahead behind
-	ahead=$(echo "$git_ab" | cut -d' ' -f3 | tr -d '+')
-        behind=$(echo "$git_ab" | cut -d' ' -f4 | tr -d '-')
-        [[ "$ahead" -gt 0 ]] && GIT_AHEAD=" >"
-        [[ "$behind" -gt 0 ]] && GIT_BEHIND=" <"
-    fi
+	if echo "$git_status" | grep -q -v '^#'; then
+		GIT_DIRTY=" *"
+	fi
+
+	local git_ab
+	git_ab=$(echo "$git_status" | awk '/^# branch.ab/ {print}')
+	if [[ -n "$git_ab" ]]; then
+		local ahead behind
+		ahead=$(echo "$git_ab" | cut -d' ' -f3 | tr -d '+')
+		behind=$(echo "$git_ab" | cut -d' ' -f4 | tr -d '-')
+		[[ "$ahead" -gt 0 ]] && GIT_AHEAD=" >"
+		[[ "$behind" -gt 0 ]] && GIT_BEHIND=" <"
+	fi
+
+	return 0
 }
 
-function get_git_prompt() {
-	get_git_info
-	if [[ -z $GIT_BRANCH ]]; then
-		echo ""
-		return 0
-	fi
+get_git_prompt() {
+	get_git_info || return 0
 
 	echo "${YE}${GIT_BRANCH}${GIT_DIRTY}${NC}${RE}${GIT_BEHIND}${NC}${GR}${GIT_AHEAD}${NC} "
 }
