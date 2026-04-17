@@ -13,16 +13,17 @@ set $right l
 
 set $term foot
 set $browser firefox
-set $tmux $term --title=tmux -e tmux new -A -s home
-set $music $term --title=rmpc -e $HOME/.cargo/bin/rmpc
+set $music $term -T rmpc $HOME/.cargo/bin/rmpc
 
-set $fzf-drun        $HOME/.dotfiles/env/.local/bin/fzf-drun
-set $sessioniser     $HOME/.local/bin/tmux-sessioniser
-set $ssh-sessioniser $HOME/.local/bin/ssh-sessioniser
-set $fzf-cmus        $HOME/.local/bin/fzf-cmus
-set $fzf-emoji       $HOME/.local/bin/fzf-emoji
-set $pob             $HOME/.local/bin/pob
-set $pob2            $HOME/.local/bin/pob2
+set $tmux 		$term -T tmux tmux new -A -s home
+set $launcher-apps	$term -T sessioniser $HOME/.local/bin/launcher apps
+set $launcher-tmux	$term -T sessioniser $HOME/.local/bin/launcher tmux
+set $launcher-ssh	$term -T sessioniser $HOME/.local/bin/launcher ssh
+set $launcher-music	$term -T sessioniser $HOME/.local/bin/launcher music
+set $launcher-emoji	$term -T sessioniser $HOME/.local/bin/launcher emoji
+
+set $pob	$HOME/.local/bin/pob
+set $pob2	$HOME/.local/bin/pob2
 
 set $d1 "DP-1"
 set $d2 "DP-2"
@@ -59,6 +60,7 @@ output $l1 {
 	bg /mnt/files/pictures/wallpapers/saran_h_1.jpg fill
 	resolution 1920x1080 position 0,0
 }
+
 workspace 1 output $d1
 workspace 2 output $d1
 workspace 3 output $d1
@@ -111,42 +113,6 @@ mode $exit {
   }
 }
 
-set $search "[s]ession [S]SH [m]usic [.]"
-mode $search {
-	bindsym --to-code {
-		s       exec $term --title=sessioniser -e $sessioniser
-		Shift+s exec $term --title=sessioniser -e $ssh-sessioniser
-		m       exec $term --title=sessioniser -e $fzf-cmus
-		period  exec $term --title=sessioniser -e $fzf-emoji
-
-		Return  mode "default"
-		Escape  mode "default"
-		$mod+s  mode "default"
-	}
-	bindsym --release {
-		s       mode "default"
-		Shift+s mode "default"
-		m       mode "default"
-		period  mode "default"
-	}
-}
-
-set $work "[v]ideo [m]inia"
-mode $work {
-	bindsym --to-code {
-		v       exec ~/.local/bin/start_work video
-		m       exec ~/.local/bin/start_work minia
-
-		Return  mode "default"
-		Escape  mode "default"
-		$mod+s  mode "default"
-	}
-	bindsym --release {
-		v       mode "default"
-		m       mode "default"
-	}
-}
-
 bindsym {
 	# PERSONAL KEYMAPS
 	$mod+r           mode "resize"
@@ -154,11 +120,16 @@ bindsym {
 	--to-code $mod+s mode $search
 	--to-code $mod+u mode $work
 
-	$mod+Return exec $term --title=tmux -e tmux new -A -s home
-	$mod+b      exec firefox
-	$mod+d      exec $term --title=sessioniser -e $fzf-drun
-	$mod+m      exec $music
-	$mod+e      exec /opt/resolve/bin/resolve
+	$mod+Return	exec $tmux
+	$mod+b		exec firefox
+	$mod+d		exec $launcher-apps
+	$mod+s		exec $launcher-tmux
+	$mod+S		exec $launcher-ssh
+	$mod+period	exec $launcher-emoji
+	$mod+m		exec $launcher-music
+	$mod+M		exec $music
+	$mod+u		exec ~/.local/bin/start_work video
+	$mod+U		exec ~/.local/bin/start_work minia
 
 	$mod+backslash  exec $browser
 	$mod+bar        exec steam
