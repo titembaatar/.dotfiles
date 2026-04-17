@@ -2,6 +2,7 @@ eval "$(oh-my-posh init zsh --config $HOME/.config/ohmyposh/titem.toml)"
 
 alias sway="sway --unsupported-gpu"
 
+alias ls="ls --color=auto --group-directories-first -Al"
 alias lzg="lazygit"
 alias lzd="lazydocker"
 
