@@ -1,21 +1,20 @@
 #!/usr/bin/env bash
 
-nodes=(
-	# ip:name
-	"10.0.0.10:nas"
-	"10.0.0.11:worker1"
-	"10.0.0.12:worker2"
-	"10.0.0.13:worker3"
-	"10.0.0.19:backup"
-)
+NODES=(10.0.0.10:nas 10.0.0.11:worker1 10.0.0.19:backup)
+TOOLTIP=""
+CLASS="on"
 
-declare class="on" tooltip
-for node in "${nodes[@]}"; do
+for node in "${NODES[@]}"; do
 	ip=${node%:*}
-	ping -c 1 -W 2 "$ip" &>/dev/null || class="off"
-	tooltip+="${node#*:}\t| $ip | $class"
-	[[ $node == "${nodes[-1]}" ]] || tooltip+="\n"
+	status="on"
+
+	if ! ping -c 1 -W 2 "$ip" &>/dev/null; then
+		status="off"
+		CLASS="off"
+	fi
+
+	TOOLTIP+="${node#*:}\t| $ip | $status"
+	[[ $node != "${NODES[-1]}" ]] && TOOLTIP+="\n"
 done
 
-printf '{"class": "%s", "tooltip": "%s"}' \
-	"$class" "$tooltip"
+printf '{"class": "%s", "tooltip": "%s"}' "$CLASS" "$TOOLTIP"
