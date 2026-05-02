@@ -16,7 +16,7 @@ PROMPT_COMMAND=__prompt_command
 
 alias sway="sway --unsupported-gpu"
 
-alias ls="ls --color=auto --group-directories-first -Al"
+alias ll="ls --color=auto --group-directories-first -Al"
 alias lzg="lazygit"
 alias lzd="lazydocker"
 
