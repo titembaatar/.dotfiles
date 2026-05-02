@@ -20,7 +20,7 @@ alias ll="ls --color=auto --group-directories-first -Al"
 alias lzg="lazygit"
 alias lzd="lazydocker"
 
-alias rbash="source ~/.bashrc"
+alias rbash=". ~/.bashrc && . ~/.bash_profile"
 alias rdns="sudo systemctl restart systemd-resolved"
 
 alias mdu="du -h --max-depth=1 ./"
