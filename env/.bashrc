@@ -3,9 +3,13 @@ BASH_FN=$USER_HOME/.config/bash/functions
 [[ -f  $BASH_FN ]] && . "$BASH_FN"
 
 __prompt_command() {
-    local git_prompt
-    git_prompt=$(get_git_prompt)
-    PS1="${MA}\u${NC} ${BU}\w${NC} ${git_prompt}${CY}:${NC} "
+	local git_prompt
+	git_prompt=$(get_git_prompt)
+	if (($(id -u) == 0)); then
+		PS1="${RE}\u${NC} ${BU}\w${NC} ${git_prompt}${CY}%${NC} "
+	else
+		PS1="${MA}\u${NC} ${BU}\w${NC} ${git_prompt}${CY}\$${NC} "
+	fi
 }
 
 PROMPT_COMMAND=__prompt_command
