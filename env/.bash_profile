@@ -4,6 +4,7 @@ export PATH="$HOME/.opencode/bin:$PATH"
 export PATH="/usr/local/go/bin:$PATH"
 
 export EDITOR="nvim"
+export MANPAGER='nvim +Man!'
 export BROWSER="firefox"
 export XDG_SCREENSHOTS_DIR="$HOME/screenshots"
 export GRIM_DEFAULT_DIR="$XDG_SCREENSHOTS_DIR"
