@@ -114,15 +114,6 @@ get_distro() {
 		pkgs_in() { yay -S --noconfirm --needed "$@"; }
 		pkgs_up() { yay -Syu --noconfirm; }
 		;;
-	# TODO needs proper testing
-	# debian)
-		# 	pkgs_in() { sudo apt-get install -qy "$@"; }
-		# 	pkgs_up() { sudo apt-get update -qy && sudo apt-get upgrade -qy; }
-		# 	;;
-	# opensuse*)
-		# 	pkgs_in() { sudo zypper -qn in "$@"; }
-		# 	pkgs_up() { sudo zypper -qn dup; }
-		# 	;;
 	*)
 		log err "Distro '$MAG$DISTRO$NOC' not supported."
 		;;
@@ -414,49 +405,6 @@ post_arch() {
 	sudo systemctl enable --now NetworkManager-wait-online.service
 }
 
-# TODO needs proper testing
-# post_debian() {
-# 	local to_install=(libavcodec-extra)
-# 	case $GPU_TYPE in
-# 		nvidia)
-# 			to_install+=(nvidia-kernel-dkms nvidia-driver)
-# 			;;
-# 		amd)
-# 			echo 'deb http://deb.debian.org/debian bookworm main contrib non-free-firmware' >> /etc/apt/sources.list
-# 			sudo apt-get update -qy
-# 			to_install+=(
-# 				firmware-amd-graphics libgl1-mesa-dri
-# 				libglx-mesa0 mesa-vulkan-drivers
-# 				xserver-xorg-video-all
-# 			)
-# 			;;
-# 	esac
-#
-# 	sudo apt-get install -qy "${to_install[@]}"
-#
-# }
-#
-# TODO needs proper testing
-# post_suse() {
-# 	printf "export ZYPP_MEDIANETWORK=1\n" >> "$ENV_DIR/.zsh_profile"
-# 	sudo zypper -qn in opi
-# 	opi -n codecs
-# 	local to_install=(pipewire pipewire-pulseaudio)
-# 	case $GPU_TYPE in
-# 		nvidia)
-# 			sudo zypper -qn in openSUSE-repos-Tumbleweed-NVIDIA
-# 			sudo zypper install-new-recommends
-# 			;;
-# 		amd)
-# 			to_install+=(kernel-firmware-amdgpu xf86-video-amdgpu)
-# 			;;
-# 	esac
-#
-# 	sudo zypper -qn in "${to_install[@]}"
-# 	systemctl --user enable --now pipewire.{service,socket} \
-# 		pipewire-pulse.{service,socket} wireplumber.service
-# }
-
 install_post() {
 	log inf "Starting post installation"
 
@@ -467,9 +415,6 @@ install_post() {
 	case $DISTRO in
 		fedora) post_fedora ;;
 		arch)   post_arch   ;;
-		# TODO needs proper testing
-		# debian) post_debian ;;
-		# suse)   post_suse   ;;
 	esac
 
 	log suc "Post install has been done"
