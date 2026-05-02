@@ -1,4 +1,6 @@
-[[ -f  $HOME/.config/bash/functions ]] && source "$HOME"/.config/bash/functions
+USER_HOME=$(getent passwd 1000 | cut -d: -f6)
+BASH_FN=$USER_HOME/.config/bash/functions
+[[ -f  $BASH_FN ]] && . "$BASH_FN"
 
 __prompt_command() {
     local git_prompt
