@@ -13,3 +13,4 @@ export FZF_DEFAULT_OPTS_FILE="$HOME/.config/fzf/fzfrc"
 
 [[ ! -d "$XDG_SCREENSHOTS_DIR" ]] && mkdir -p "$XDG_SCREENSHOTS_DIR"
 
+[[ -f "$HOME/.bashrc" ]] && . "$HOME/.bashrc"
