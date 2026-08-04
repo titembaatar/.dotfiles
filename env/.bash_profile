@@ -14,3 +14,13 @@ export FZF_DEFAULT_OPTS_FILE="$HOME/.config/fzf/fzfrc"
 [[ ! -d "$XDG_SCREENSHOTS_DIR" ]] && mkdir -p "$XDG_SCREENSHOTS_DIR"
 
 [[ -f "$HOME/.bashrc" ]] && . "$HOME/.bashrc"
+
+if [[ -z $XDG_RUNTIME_DIR ]]; then
+	export XDG_RUNTIME_DIR="/tmp/${UID}-runtime-dir"
+	if [[ -d $XDG_SCREENSHOTS_DIR ]]; then
+		mkdir "${XDG_RUNTIME_DIR}"
+		chmod 0700 "${XDG_RUNTIME_DIR}"
+	fi
+fi
+
+alias ssway="dbus-run-session sway --unsupported-gpu"
