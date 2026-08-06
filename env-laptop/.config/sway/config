@@ -19,17 +19,12 @@ set $tmux 		$term -T tmux tmux new -A -s home
 set $launcher-apps	$term -T sessioniser $HOME/.local/bin/launcher apps
 set $launcher-tmux	$term -T sessioniser $HOME/.local/bin/launcher tmux
 set $launcher-ssh	$term -T sessioniser $HOME/.local/bin/launcher ssh
-set $launcher-music	$term -T sessioniser $HOME/.local/bin/launcher music
 set $launcher-emoji	$term -T sessioniser $HOME/.local/bin/launcher emoji
 
-set $pob	$HOME/.local/bin/pob
-set $pob2	$HOME/.local/bin/pob2
-
-set $d1 "DP-1"
-set $d2 "DP-2"
 set $l1 "eDP-1"
 
 exec $tmux
+exec $term -T ssh-desktop "ssh vpn-desktop"
 exec $browser
 
 smart_borders no_gaps
@@ -48,16 +43,7 @@ input "type:keyboard" {
 	xkb_options compose:ralt
 }
 
-output $d1 {
-	# bg /mnt/files/pictures/wallpapers/saran_h_1.jpg fill
-	resolution 2560x1440 position 1440,560
-}
-output $d2 {
-	# bg /mnt/files/pictures/wallpapers/saran_v_2.jpg fill
-	resolution 1440x2560 transform 270 position 0,0
-}
 output $l1 {
-	# bg /mnt/files/pictures/wallpapers/saran_h_1.jpg fill
 	bg ~/walls/misty.png fill
 	resolution 1920x1080 position 0,0
 }
@@ -67,26 +53,15 @@ workspace 2 output $l1
 workspace 3 output $l1
 workspace 4 output $l1
 workspace 5 output $l1
-# workspace 6 output $d2 layout splitv
-# workspace 7 output $d2 layout splitv
-# workspace 8 output $d2 layout splitv
-# workspace 9 output $d2 layout splitv
-# workspace 0 output $d2 layout splitv
 
 for_window [window_role="pop-up|bubble|dialog"] floating enable
-for_window [window_type="dialog"] floating enable
-# for_window [class="MEGAsync"] floating enable
-for_window [title="sessioniser"] resize set width 512px
+for_window [window_type="dialog"]               floating enable
+for_window [title="sessioniser"]                resize   set width 512px
 
-assign [title="tmux"]            workspace 1
-assign [app_id="firefox"]        workspace 2
-assign [class="resolve"]         workspace 3
-# assign [app_id="blender"]        workspace 3
-assign [app_id="gimp"]           workspace 4
-assign [class="steam"]           workspace 5
-# assign [class="MEGAsync"]        workspace 5
-# assign [title="rmpc"]            workspace 6
-# assign [class="FortnitePorting"] workspace 7
+assign [title="tmux"]        workspace 1
+assign [title="ssh-desktop"] workspace 2
+assign [app_id="firefox"]    workspace 3
+assign [class="steam"]       workspace 5
 
 # keybinds
 
@@ -119,21 +94,15 @@ bindsym {
 	$mod+r           mode "resize"
 	--to-code $mod+x mode $exit
 
-	$mod+Return	exec $tmux
-	$mod+b		exec firefox
-	$mod+d		exec $launcher-apps
-	$mod+s		exec $launcher-tmux
-	$mod+Shift+s	exec $launcher-ssh
-	$mod+period	exec $launcher-emoji
-	# $mod+m		exec $launcher-music
-	# $mod+Shift+m	exec $music
-	# $mod+u		exec ~/.local/bin/start_work video
-	# $mod+Shift+u	exec ~/.local/bin/start_work minia
+	$mod+Return       exec $tmux
+	$mod+Shift+Return exec $term
+	$mod+b            exec $browser
+	$mod+d            exec $launcher-apps
+	$mod+s            exec $launcher-tmux
+	$mod+Shift+s      exec $launcher-ssh
+	$mod+period       exec $launcher-emoji
 
-	$mod+backslash  exec $browser
 	$mod+bar        exec steam
-	$mod+braceleft  exec $pob
-	$mod+braceright exec $pob2
 
 	$mod+p       exec grimshot savecopy --notify --wait 1 active
 	$mod+Shift+p exec grimshot savecopy --notify --wait 1 window
