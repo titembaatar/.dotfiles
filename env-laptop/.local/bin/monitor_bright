@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+
+CONTROL=$1
+BACKLIGHT="/sys/class/backlight/amdgpu_bl0"
+BRIGHTNESS=$(cat "$BACKLIGHT/brightness")
+MAX_BRIGHTNESS=$(cat "$BACKLIGHT/max_brightness")
+STEP=$(( $MAX_BRIGHTNESS / 10 ))
+
+inc_backlight() {
+	(( BRIGHTNESS += $STEP ))
+	if (( $BRIGHTNESS > $MAX_BRIGHTNESS )); then
+		BRIGHTNESS=$MAX_BRIGHTNESS
+	fi
+	echo "$BRIGHTNESS" > "$BACKLIGHT/brightness"
+}
+
+dec_backlight() {
+	(( BRIGHTNESS -= $STEP ))
+	if (( $BRIGHTNESS < 0 )); then
+		BRIGHTNESS=0
+	fi
+	echo "$BRIGHTNESS" > "$BACKLIGHT/brightness"
+}
+
+case $CONTROL in
+	plus) inc_backlight ;;
+	minus) dec_backlight ;;
+	*) rtfm ;;
+esac

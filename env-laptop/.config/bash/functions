@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+
+BL="\[\e[0;30m\]" RE="\[\e[0;31m\]" GR="\[\e[0;32m\]" YE="\[\e[0;33m\]" BU="\[\e[0;34m\]"
+MA="\[\e[0;35m\]" CY="\[\e[0;36m\]" WH="\[\e[0;37m\]" NC="\[\e[0m\]"
+GIT_BRANCH="" GIT_DIRTY="" GIT_AHEAD="" GIT_BEHIND=""
+
+get_git_info() {
+	GIT_BRANCH=""
+	GIT_DIRTY=""
+	GIT_AHEAD=""
+	GIT_BEHIND=""
+
+	local git_status
+	git_status=$(git status --porcelain=v2 --branch 2>/dev/null)
+	[[ -z "$git_status" ]] && return 1
+
+	GIT_BRANCH=$(echo "$git_status" | awk '/^# branch.head/ {print $3}')
+
+	if echo "$git_status" | grep -q -v '^#'; then
+		GIT_DIRTY=" *"
+	fi
+
+	local git_ab
+	git_ab=$(echo "$git_status" | awk '/^# branch.ab/ {print}')
+	if [[ -n "$git_ab" ]]; then
+		local ahead behind
+		ahead=$(echo "$git_ab" | cut -d' ' -f3 | tr -d '+')
+		behind=$(echo "$git_ab" | cut -d' ' -f4 | tr -d '-')
+		[[ "$ahead" -gt 0 ]] && GIT_AHEAD=" >"
+		[[ "$behind" -gt 0 ]] && GIT_BEHIND=" <"
+	fi
+
+	return 0
+}
+
+get_git_prompt() {
+	get_git_info || return 0
+
+	echo "${YE}${GIT_BRANCH}${GIT_DIRTY}${NC}${RE}${GIT_BEHIND}${NC}${GR}${GIT_AHEAD}${NC} "
+}

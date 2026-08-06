@@ -1,0 +1,190 @@
+#!/usr/bin/env bash
+
+export FZF_DEFAULT_OPTS_FILE="$HOME/.config/fzf/fzfrc"
+
+launch_app() {
+	local apps_dirs=(
+		"/usr/share/applications"
+		"/usr/local/share/applications"
+		"/var/lib/flatpak/exports/share/applications"
+		"$HOME/.local/share/applications"
+	)
+
+	local selected
+	selected=$(fzf --prompt='launch: ' --delimiter=':' --with-nth='{1}' < <(
+		find "${apps_dirs[@]}" -name "*.desktop" -exec awk '
+			BEGIN { FS = "=" }
+			/^\[Desktop Entry\]/ {
+				main = 1
+				name = ""
+				exec = ""
+				next
+			}
+			/^\[/ && !/^\[Desktop Entry\]/ {
+				main = 0
+			}
+			main && $1 == "Name" && name == "" { name = $2 }
+			main && $1 == "Exec" && exec == "" { exec = $2 }
+			main && name != "" && exec != "" {
+				gsub(/%[fFuUdDnNiIcCkKvVmM]/, "", exec)
+				sub(/@@u.*$/, "", exec)
+				print name ":" exec
+				name = ""
+				exec = ""
+			}' {} + | sort -u
+	))
+	[[ -z $selected ]] && exit 0
+
+	local exec_cmd=${selected##*:}
+	setsid --fork sh -c "$exec_cmd" &>/dev/null &
+	wait -n || true
+}
+
+launch_music() {
+	local music_dir="/mnt/data/media/music"
+	local selected
+	selected=$(fzf --prompt "music: " -d ':' --with-nth '{1}' < <(
+		while read -r dir; do
+			artists_album=${dir#*/music/}
+			artist=${artists_album%/*}
+			album=${artists_album#*/}
+			(( ${#artist} > 15 )) && artist="${artist:0:15}..."
+
+			printf '%s/%s:%s\n' "$artist" "$album" "$dir"
+		done < <(find "$music_dir" -mindepth 2 -maxdepth 2 -type d \
+			| sort -u)
+	))
+	[[ -z $selected ]] && exit 0
+
+	# RMPC
+	local album_path=${selected#*:}
+	rmpc clear
+	rmpc add "${album_path#*/music/}"
+	rmpc play
+	# CMUS
+	# cmus-remote -c -q "$album_path"
+	# sleep 0.1
+	# cmus-remote -n -p
+}
+
+copy_emoji() {
+	local emoji_dir="$HOME/.dotfiles/env/personal/emoji"
+	local emoji_file="$emoji_dir/emoji.txt"
+	local nerd_icons_file="$emoji_dir/nerd_icons.txt"
+	local combined_file="$emoji_dir/combined_icons.txt"
+
+	mkdir -p "$emoji_dir"
+
+	if [[ ! -f "$emoji_file" ]]; then
+		local url="https://unicode.org/Public/emoji/latest/emoji-test.txt"
+		while IFS= read -r line; do
+			[[ "$line" =~ ^# ]] || [[ -z "$line" ]] && continue
+			[[ "$line" != *"fully-qualified"* ]] && continue
+			[[ "$line" == *"skin tone"* ]] && continue
+
+			data="${line#*# }"
+			emoji="${data%% *}"
+			description="${data#* * }"
+
+			printf '%s %s\n' "$emoji" "$description"
+		done < <(curl -sfL "$url") > "$emoji_file"
+	fi
+
+	if [[ ! -f "$nerd_icons_file" ]];  then
+		local tmp
+		tmp=$(mktemp -d)
+		trap 'rm -f "$tmp"' EXIT
+
+		local api_url="https://api.github.com/repos/ryanoasis/nerd-fonts/contents/bin/scripts/lib"
+		mapfile -t scripts < <(curl -sfL "$api_url" \
+			| jq -r '.[].name | select(test("\\.sh$"))')
+
+		for script in "${scripts[@]}"; do
+			[[ $script == "i_all" ]] && continue
+
+			local script_url="https://raw.githubusercontent.com/ryanoasis/nerd-fonts/master/bin/scripts/lib/$script"
+			curl -sfL "$script_url" -o "$tmp/$script" || continue
+		done
+
+		for script_file in "$tmp"/*.sh; do
+			[[ -f "$script_file" ]] || continue
+
+			while IFS= read -r line; do
+				[[ $line =~ ^i=\'(.*)\'\ i_([^=]+)=\$i$ ]] || continue
+				printf '%s %s\n' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]//_/ }"
+			done < "$script_file"
+		done >> "$tmp/all_icons.txt"
+
+		sort -u "$tmp/all_icons.txt" > "$nerd_icons_file"
+	fi
+
+	if [[ ! -f "$combined_file" ]]; then
+		( mapfile -t glyphs < "$nerd_icons_file"
+			printf 'glyph %s\n' "${glyphs[@]}"
+			mapfile -t emojis < "$emoji_file"
+			printf 'emoji %s\n' "${emojis[@]}"
+		) > "$combined_file"
+	fi
+
+	local selected
+	selected=$(fzf --prompt "glyph: " < "$combined_file")
+	[[ -z $selected ]] && exit 0
+
+	local icon="${selected#* }"
+	wl-copy "${icon%% *}"
+}
+
+sessionise_ssh() {
+	local selected
+	selected=$(fzf --prompt "ssh: " < <(
+		while read -r line; do
+			[[ $line == Host\ * ]] || continue
+			printf '%s\n' "${line#Host }"
+		done < "$HOME/.ssh/config"
+	))
+	[[ -z $selected ]] && exit 0
+
+	local session=${selected//./_}
+	if ! tmux has-session -t "$session"; then
+		tmux new-session -ds "$session"
+		tmux send-keys -t "$session" "ssh $session" C-m
+	fi
+
+	tmux switch-client -t "$session"
+}
+
+sessionise_tmux() {
+	# All credits go to ThePrimeagen
+	# https://github.com/ThePrimeagen/tmux-sessionizer
+	# modified for personal use case
+
+	local dirs=( "$HOME" "$HOME"/{personal,forks,src,.dotfiles/env/.config} )
+	local selected
+	selected=$(fzf --prompt='code: '< <( find "${dirs[@]}" -maxdepth 1 -type d))
+	[[ -z $selected ]] && exit 0
+
+	local session="${selected##*/}"
+	session="${session//./_}"
+
+	if ! tmux has-session -t "$session"; then
+		local hydrate_file="$HOME/.hydration"
+		[[ -f "$selected/.hydration" ]] && hydrate_file="$selected/.hydration"
+		tmux new-session -ds "$session" -c "$selected"
+		tmux send-keys -t "$session" "source $hydrate_file" C-m
+	fi
+
+	tmux switch-client -t "$session"
+}
+
+main() {
+	case $1 in
+		apps)  launch_app      ;;
+		music) launch_music    ;;
+		emoji) copy_emoji      ;;
+		tmux)  sessionise_tmux ;;
+		ssh)   sessionise_ssh  ;;
+		*)     exit 1          ;;
+	esac
+}
+
+main "$1"

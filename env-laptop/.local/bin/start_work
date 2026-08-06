@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+
+case $1 in
+	video)
+		/opt/resolve/bin/resolve > /dev/null 2>&1 &
+		swaymsg workspace 3
+		;;
+	minia)
+		"$HOME/src/fortnite_porting/FortnitePorting/bin/Release/net8.0/linux-x64/FortnitePorting" > /dev/null 2>&1 &
+		swaymsg workspace 7
+		/usr/bin/blender > /dev/null 2>&1 &
+		swaymsg workspace 3
+		/usr/bin/gimp > /dev/null 2>&1 &
+		;;
+esac
