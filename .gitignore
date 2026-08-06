@@ -5,3 +5,6 @@ env/.config/mpd/log
 env/.config/mpd/state
 env/.config/mpd/sticker.sql
 test.sh
+/env-laptop/.local/share/nvim
+/env-laptop/.local/state/nvim
+/env-laptop/.mozilla/firefox/tz2e5cys.default-esr/storage/default
