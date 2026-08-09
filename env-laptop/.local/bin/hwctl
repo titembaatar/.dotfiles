@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+
+HARDWARE=$1
+CONTROL=$2
+
+rtfm() {
+	echo "RTFM"
+	exit 1
+}
+
+case $HARDWARE in
+	mon|monitor)
+		PARAM_DIR="/sys/class/backlight/amdgpu_bl1"
+		PARAM=$(cat "$PARAM_DIR/brightness")
+		PARAM_MAX=$(cat "$PARAM_DIR/max_brightness")
+		STEP=$(( $PARAM_MAX / 10 ))
+		;;
+	kbd|keyboard)
+		PARAM_DIR="/sys/class/leds/asus::kbd_backlight"
+		PARAM=$(cat "$PARAM_DIR/brightness")
+		PARAM_MAX=$(cat "$PARAM_DIR/max_brightness")
+		STEP=1
+		;;
+	vol|volume)
+		case $CONTROL in
+			inc|increase|plus) pactl set-sink-volume @DEFAULT_SINK@ +5% ;;
+			dec|decrease|minus) pactl set-sink-volume @DEFAULT_SINK@ -5% ;;
+			mute) pactl set-sink-mute @DEFAULT_SINK@ toggle ;;
+			*) rtfm ;;
+		esac
+		exit 0
+		;;
+	*) rtfm ;;
+esac
+
+inc() {
+	(( PARAM += $STEP ))
+	(( $PARAM > $PARAM_MAX )) && PARAM=$PARAM_MAX
+	echo "$PARAM" > "$PARAM_DIR/brightness"
+}
+
+dec() {
+	(( PARAM -= $STEP ))
+	(( $PARAM < 0 )) && PARAM=0
+	echo "$PARAM" > "$PARAM_DIR/brightness"
+}
+
+case $CONTROL in
+	inc|increase|plus) inc ;;
+	dec|decrease|minus) dec ;;
+	*) rtfm ;;
+esac

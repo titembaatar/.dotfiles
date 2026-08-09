@@ -108,13 +108,15 @@ bindsym {
 	$mod+Shift+p exec grimshot savecopy --notify --wait 1 window
 	$mod+Alt+p   exec grimshot savecopy --notify --wait 1 area
 
-	--locked XF86AudioMute        exec pactl set-sink-mute   \@DEFAULT_SINK@ toggle
-	--locked XF86AudioLowerVolume exec pactl set-sink-volume \@DEFAULT_SINK@ -5%
-	--locked XF86AudioRaiseVolume exec pactl set-sink-volume \@DEFAULT_SINK@ +5%
-	--locked XF86AudioMicMute     exec pactl set-source-mute \@DEFAULT_SOURCE@ toggle
+	--locked XF86AudioMute        exec ~/.local/bin/hwctl vol mute
+	--locked XF86AudioLowerVolume exec ~/.local/bin/hwctl vol minus
+	--locked XF86AudioRaiseVolume exec ~/.local/bin/hwctl vol plus
 
-	--locked XF86MonBrightnessUp   exec monitor_bright plus
-	--locked XF86MonBrightnessDown exec monitor_bright minus
+	--locked XF86MonBrightnessUp   exec hwctl mon inc
+	--locked XF86MonBrightnessDown exec hwctl mon dec
+
+	--locked XF86KbdBrightnessUp   exec hwctl kbd inc
+	--locked XF86KbdBrightnessDown exec hwctl kbd dec
 
 	# SWAY KEYMAPS
 	$mod+Shift+c reload
