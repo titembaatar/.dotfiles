@@ -102,7 +102,7 @@ bindsym {
 	$mod+Shift+s      exec $launcher-ssh
 	$mod+period       exec $launcher-emoji
 
-	$mod+bar        exec steam
+	$mod+bar exec steam
 
 	$mod+p       exec grimshot savecopy --notify --wait 1 active
 	$mod+Shift+p exec grimshot savecopy --notify --wait 1 window
