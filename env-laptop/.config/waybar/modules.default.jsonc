@@ -19,18 +19,6 @@
     "return-type": "json"
   },
 
-  "custom/tailscale": {
-    "format": "{icon}",
-    "format-icons": {
-      "on": "󰞀",
-      "off": "󰦞"
-    },
-    "exec": "$HOME/.config/waybar/scripts/tailscale.sh --status",
-    "on-click": "$HOME/.config/waybar/scripts/tailscale.sh --toggle",
-    "interval": 30,
-    "return-type": "json"
-  },
-
   "bluetooth": {
     "on-click": "$HOME/.config/waybar/scripts/bluetooth.sh --connect",
     "on-click-middle": "$HOME/.config/waybar/scripts/bluetooth.sh --toggle",
