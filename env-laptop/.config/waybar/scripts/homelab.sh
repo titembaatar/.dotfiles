@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-NODES=(10.0.0.10:nas 10.0.0.11:worker1 10.0.0.19:backup)
+NODES=(10.10.0.10:nas 10.10.0.11:worker1)
 TOOLTIP=""
 CLASS="on"
 
