@@ -8,3 +8,6 @@ test.sh
 /env-laptop/.local/share/nvim
 /env-laptop/.local/state/nvim
 /env-laptop/.mozilla/firefox/tz2e5cys.default-esr/storage/default
+/env-laptop/.local/share/Trash
+/env-laptop/.local/share/gvfs-metadata
+/env-laptop/.local/share/recently-used.xbel
