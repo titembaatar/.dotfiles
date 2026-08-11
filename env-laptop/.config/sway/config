@@ -24,7 +24,7 @@ set $launcher-emoji	$term -T sessioniser $HOME/.local/bin/launcher emoji
 set $l1 "eDP-1"
 
 exec $tmux
-exec $term -T ssh-desktop "ssh vpn-desktop"
+exec $term -T ssh-desktop ssh vpn-desktop -t 'tmux a; bash -l'
 exec $browser
 
 smart_borders no_gaps
@@ -95,7 +95,7 @@ bindsym {
 	--to-code $mod+x mode $exit
 
 	$mod+Return       exec $tmux
-	$mod+Shift+Return exec $term
+	$mod+Shift+Return exec $term -T ssh-desktop ssh vpn-desktop -t 'tmux a; bash -l'
 	$mod+b            exec $browser
 	$mod+d            exec $launcher-apps
 	$mod+s            exec $launcher-tmux
