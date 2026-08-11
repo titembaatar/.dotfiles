@@ -93,7 +93,7 @@ box.modules-left
 , #memory.critical
 , #pulseaudio.critical
 , #bluetooth.off
-, #battery.off
+, #battery.critical
 {
   color: @anis;
 }
