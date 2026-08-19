@@ -2,13 +2,6 @@
   "sway/workspaces": {
     "format": "{icon}",
     "disable-scroll": true,
-    "format-icons": {
-      "1": "",
-      "2": "",
-      "3": "",
-      "4": "",
-      "5": ""
-    },
     "persistent-workspaces": {
       "1": ["DP-1"],
       "2": ["DP-1"],

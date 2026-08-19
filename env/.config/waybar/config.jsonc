@@ -8,7 +8,6 @@
     ],
     "modules-right": [
       "custom/homelab",
-      "custom/tailscale",
       "bluetooth",
       "custom/delimitor",
       "disk",
@@ -26,23 +25,5 @@
       "~/.dotfiles/env/.config/waybar/modules.desktop.jsonc"
     ],
     "modules-right": [ "pulseaudio", "clock" ]
-  },
-  {
-    "output": "eDP-1",
-    "include": [
-      "~/.dotfiles/env/.config/waybar/config.default.jsonc",
-      "~/.dotfiles/env/.config/waybar/modules.default.jsonc",
-      "~/.dotfiles/env/.config/waybar/modules.laptop.jsonc"
-    ],
-    "modules-right": [
-      "custom/homelab",
-      "custom/delimitor",
-      "battery",
-      "disk",
-      "cpu",
-      "memory",
-      "pulseaudio",
-      "clock"
-    ]
   }
 ]
