@@ -67,6 +67,7 @@ workspace 0 output $d2 layout splitv
 
 for_window [window_role="pop-up|bubble|dialog"] floating enable
 for_window [window_type="dialog"]               floating enable
+for_window [class="awakened-poe-trade"]         floating enable
 for_window [title="sessioniser"]                resize   set width 512px
 
 assign [title="tmux"]            workspace 1
