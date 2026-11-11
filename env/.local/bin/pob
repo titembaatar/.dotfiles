@@ -1,3 +1,4 @@
 #!/usr/bin/env bash
 
-wine "$HOME/src/PathOfBuildingCommunity-Setup.exe"
+# wine "$HOME/src/PathOfBuildingCommunity-Setup.exe"
+wine "$HOME/.wine/dosdevices/c:/users/titem/AppData/Roaming/Path of Building Community/Path of Building.exe"
