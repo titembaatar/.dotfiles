@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+
+. "${DIR_SCRIPTS}/config/env.sh"
+. "${DIR_SCRIPTS}/config/hosts.sh"
+
+usage() {
+	printf "Usage: %s <command> [all | host...]\n" "$(basename "$0")"
+	printf "\n"
+	printf "Commands:\n"
+	printf "\tsync\trsync %s to the host(s)\n" "${DIR_HOMELAB}"
+	printf "\tupdate|up\tupdate docker containers of the host(s)\n"
+	printf "\n"
+	exit 1
+}
+
+run_on() {
+	local host=$1
+	shift
+	if [ -t 1 ]; then
+		ssh -t "$host" "$*"
+	else
+		ssh "$host" "$*"
+	fi
+}
+
+do_sync() {
+	local host=$1
+
+	ssh "$host" "mkdir -p '${DIR_HOMELAB}'" || return 1
+	rsync -avz --delete --exclude '.git/' -e ssh \
+		"${DIR_HOMELAB}/" "${host}:${DIR_HOMELAB}/"
+}
+
+do_update() {
+	local host=$1 stack file
+
+	for stack in $STACKS; do
+		file="${DIR_COMPOSE}/${stack}/docker-compose.yml"
+		if ! run_on "$host" "docker compose -f '$file' pull \
+			&& docker compose -f '$file' up -d --remove-orphans"; then
+		printf 'ERROR [%s] %s update failed\n' "$host" "$stack" >&2
+		fi
+	done
+}
+
+[ $# -ge 1 ] || usage
+
+cmd=$1
+shift
+
+case "$cmd" in
+	sync)      action=do_sync ;;
+	update|up) action=do_update ;;
+	*)         usage ;;
+esac
+
+if [ $# -eq 0 ] || [ "$1" = "all" ]; then
+	hosts=$ALL_HOSTS
+else
+	hosts=$*
+fi
+
+for host in $hosts; do
+	if ! get_host_config "$host"; then
+		continue
+	fi
+
+	if ! "$action" "$host"; then
+		printf "ERROR [$host] ${cmd} failed"
+	fi
+done
+
