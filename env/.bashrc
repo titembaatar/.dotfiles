@@ -23,7 +23,6 @@ alias rbash=". ~/.bashrc && . ~/.bash_profile"
 alias rdns="sudo systemctl restart systemd-resolved"
 
 alias mdu="du -h --max-depth=1 ./"
-alias cdwork="cd /mnt/yesugei/souen/ && yazi"
 
 alias gcl="git clone"
 alias gs="git status --short"
