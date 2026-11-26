@@ -15,6 +15,10 @@ export FZF_DEFAULT_OPTS_FILE="$HOME/.config/fzf/fzfrc"
 
 [[ -f "$HOME/.bashrc" ]] && . "$HOME/.bashrc"
 
+if [[ -z $WAYLAND_DISPLAY ]] && [[ -n $XDG_VTNR ]] && [[ $XDG_VTNR -eq 1 ]] ; then
+	exec sway --unsupported-gpu
+fi
+
 if [[ -z $XDG_RUNTIME_DIR ]]; then
 	export XDG_RUNTIME_DIR="/tmp/${UID}-runtime-dir"
 	if [[ ! -d $XDG_RUNTIME_DIR ]]; then

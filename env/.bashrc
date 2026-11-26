@@ -14,8 +14,6 @@ __prompt_command() {
 
 PROMPT_COMMAND=__prompt_command
 
-alias sway="sway --unsupported-gpu"
-
 alias ls="ls --color=auto"
 alias ll="ls --color=auto --group-directories-first -Al"
 alias lzg="lazygit"
