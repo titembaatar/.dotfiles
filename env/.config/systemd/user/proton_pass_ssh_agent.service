@@ -2,6 +2,9 @@
 Description=Proton Pass SSH agent
 
 [Service]
+EnvironmentFile=%h/.ssh/proton_agent.env
+ExecStartPre=-%h/.local/bin/pass-cli logout --force
+ExecStartPre=%h/.local/bin/pass-cli login
 ExecStart=%h/.local/bin/pass-cli ssh-agent start --vault-name "ssh_keys"
 Restart=on-failure
 
