@@ -28,6 +28,7 @@ set $d2 "DP-2"
 
 exec $tmux
 exec $browser
+exec /usr/libexec/lxqt-policykit-agent
 
 smart_borders no_gaps
 smart_gaps on
