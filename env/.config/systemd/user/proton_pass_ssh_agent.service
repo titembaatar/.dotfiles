@@ -1,0 +1,9 @@
+[Unit]
+Description=Proton Pass SSH agent
+
+[Service]
+ExecStart=%h/.local/bin/pass-cli ssh-agent start --vault-name "ssh_keys"
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
