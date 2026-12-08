@@ -16,7 +16,11 @@ export FZF_DEFAULT_OPTS_FILE="$HOME/.config/fzf/fzfrc"
 [[ -f "$HOME/.bashrc" ]] && . "$HOME/.bashrc"
 
 if [[ -z $WAYLAND_DISPLAY ]] && [[ -n $XDG_VTNR ]] && [[ $XDG_VTNR -eq 1 ]] ; then
-	exec sway --unsupported-gpu
+	read -rp "start sway? [y/n] " reply
+	if [[ ${reply,,} =~ ^(y|yes)$ ]]; then
+		exec sway --unsupported-gpu
+	fi
+	unset reply
 fi
 
 if [[ -z $XDG_RUNTIME_DIR ]]; then
@@ -27,4 +31,3 @@ if [[ -z $XDG_RUNTIME_DIR ]]; then
 	fi
 fi
 
-alias ssway="dbus-run-session sway --unsupported-gpu"
