@@ -12,3 +12,4 @@ test.sh
 /env-laptop/.local/share/gvfs-metadata
 /env-laptop/.local/share/recently-used.xbel
 /env/.local/share/fonts/.uuid
+/env/.local/bin/pass-cli
