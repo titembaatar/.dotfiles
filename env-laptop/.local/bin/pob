@@ -1,3 +1,0 @@
-#!/usr/bin/env bash
-
-wine "$HOME/src/PathOfBuildingCommunity-Setup.exe"

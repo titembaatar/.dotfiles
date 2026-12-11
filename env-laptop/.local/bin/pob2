@@ -1,3 +1,0 @@
-#!/usr/bin/env bash
-
-wine "$HOME/src/PathOfBuildingCommunity-PoE2-Setup.exe"

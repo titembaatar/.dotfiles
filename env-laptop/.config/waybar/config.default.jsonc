@@ -1,7 +1,1 @@
-{
-  "height": 36,
-  "spacing": 16,
-  "modules-left": [ "sway/workspaces", "sway/mode" ],
-  "modules-center": [ "sway/window" ]
-}
-
+../../../env/.config/waybar/config.default.jsonc

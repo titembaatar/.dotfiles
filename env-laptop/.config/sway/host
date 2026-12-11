@@ -1,0 +1,37 @@
+# Laptop-specific sway settings, included from ./config
+
+set $music $term -T rmpc $HOME/.cargo/bin/rmpc
+set $ssh-desktop $term -T ssh-desktop ssh vpn-desktop -t 'tmux a; bash -l'
+
+set $l1 "eDP-1"
+
+exec $ssh-desktop
+
+output $l1 {
+	bg ~/walls/misty.png fill
+	resolution 1920x1080 position 0,0
+}
+
+workspace 1 output $l1
+workspace 2 output $l1
+workspace 3 output $l1
+workspace 4 output $l1
+workspace 5 output $l1
+
+assign [title="ssh-desktop"] workspace 2
+assign [app_id="firefox"]    workspace 3
+assign [class="steam"]       workspace 5
+
+bindsym {
+	$mod+Shift+Return exec $ssh-desktop
+
+	--locked XF86AudioMute        exec ~/.local/bin/hwctl vol mute
+	--locked XF86AudioLowerVolume exec ~/.local/bin/hwctl vol minus
+	--locked XF86AudioRaiseVolume exec ~/.local/bin/hwctl vol plus
+
+	--locked XF86MonBrightnessUp   exec hwctl mon inc
+	--locked XF86MonBrightnessDown exec hwctl mon dec
+
+	--locked XF86KbdBrightnessUp   exec hwctl kbd inc
+	--locked XF86KbdBrightnessDown exec hwctl kbd dec
+}
