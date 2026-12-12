@@ -1,12 +1,8 @@
-# Desktop-specific sway settings, included from ./config
-
 set $pob	$HOME/.local/bin/pob
 set $pob2	$HOME/.local/bin/pob2
 
 set $d1 "DP-1"
 set $d2 "DP-2"
-
-exec /usr/libexec/lxqt-policykit-agent
 
 output $d1 {
 	bg /mnt/files/pictures/wallpapers/saran_h_1.jpg fill
@@ -31,7 +27,7 @@ workspace 0 output $d2 layout splitv
 for_window [class="awakened-poe-trade"] floating enable
 
 assign [app_id="firefox"] workspace 2
-assign [class="steam"]    workspace 3
+assign [class="steam"]    workspace 5
 
 bindsym {
 	$mod+braceleft  exec $pob

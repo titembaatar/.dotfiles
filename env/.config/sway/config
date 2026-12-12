@@ -1,9 +1,7 @@
 # `man 5 sway`
-# Shared by desktop (env/) and laptop (env-laptop/).
-# Machine-specific settings (outputs, workspaces, autostart, extra keys)
-# live in ~/.config/sway/host, included at the end of this file.
 
 include /etc/sway/config.d/*
+include ~/.config/sway/host
 include ./sarnai
 exec_always "killall waybar || true; waybar"
 
@@ -25,6 +23,7 @@ set $launcher-emoji	$term -T sessioniser $HOME/.local/bin/launcher emoji
 
 exec $tmux
 exec $browser
+exec /usr/libexec/lxqt-policykit-agent
 
 smart_borders no_gaps
 smart_gaps on
@@ -132,7 +131,3 @@ bindsym {
 	$mod+Shift+0 move container to workspace number 10
 }
 
-# Machine-specific settings. Absolute path on purpose: sway resolves `./`
-# relative to the real (symlink-resolved) config file, which on the laptop
-# is env/, so `./host` would load the desktop file there.
-include ~/.config/sway/host

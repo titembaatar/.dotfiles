@@ -1,6 +1,3 @@
-# Laptop-specific sway settings, included from ./config
-
-set $music $term -T rmpc $HOME/.cargo/bin/rmpc
 set $ssh-desktop $term -T ssh-desktop ssh vpn-desktop -t 'tmux a; bash -l'
 
 set $l1 "eDP-1"
