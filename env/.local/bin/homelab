@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
-. "${DIR_SCRIPTS}/config/env.sh"
-. "${DIR_SCRIPTS}/config/hosts.sh"
+. "${HOME}/personal/homelab/scripts/config/env.sh"
+. "${HOME}/personal/homelab/scripts/config/hosts.sh"
 
 usage() {
 	printf "Usage: %s <command> [all | host...]\n" "$(basename "$0")"
