@@ -1,7 +1,6 @@
 # `man 5 sway`
 
 include /etc/sway/config.d/*
-include ~/.config/sway/host
 include ./sarnai
 exec_always "killall waybar || true; waybar"
 
@@ -131,3 +130,4 @@ bindsym {
 	$mod+Shift+0 move container to workspace number 10
 }
 
+include ~/.config/sway/host
