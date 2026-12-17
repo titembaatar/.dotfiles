@@ -1,0 +1,57 @@
+# core
+git
+stow
+tmux
+vis
+neovim
+opendoas
+curl
+wget
+rsync
+jq
+zip
+unzip
+bash-completion
+wireguard-tools
+nfs-utils
+
+# cli tools
+fzf
+bat
+btop
+chafa
+lazygit
+ripgrep
+fd-find
+
+# keyboard
+copr:alternateved/keyd
+
+# sway workflow
+sway-contrib
+wl-clipboard
+lxqt-policykit
+pulseaudio-utils
+bluez
+
+# media
+flac
+vlc
+
+# apps
+firefox
+
+# dev
+gcc
+gcc-c++
+clang
+make
+cmake
+gdb
+golang
+lua
+ShellCheck
+tree-sitter-cli
+nodejs
+npm
+
