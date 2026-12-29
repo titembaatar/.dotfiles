@@ -7,9 +7,11 @@
 
 [url "git@codeberg.org:"]
 	insteadOf = "cb:"
+	pushInsteadOf = https://codeberg.org/
 
 [url "git@github.com:"]
 	insteadOf = "gh:"
+	pushInsteadOf = https://github.com/
 
 [core]
 	whitespace = error
