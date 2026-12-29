@@ -1,0 +1,56 @@
+[global]
+    follow = keyboard
+    origin = top-right
+    notification_limit = 4
+    gap_size = 4
+
+    font = Iosevka Nerd Font Propo 12
+    frame_width = 2
+    corner_radius = 0
+    padding = 8
+    horizontal_padding = 12
+
+    format = "<b>%s</b>"
+    markup = full
+    ellipsize = end
+    icon_position = off
+    show_indicators = no
+    show_age_threshold = -1
+    hide_duplicate_count = yes
+    indicate_hidden = no
+
+    progress_bar_height = 6
+    progress_bar_max_width = 400
+    progress_bar_frame_width = 0
+
+    mouse_left_click = close_current
+    mouse_middle_click = do_action, close_current
+    mouse_right_click = close_all
+
+[urgency_low]
+    background = "#172620"
+    foreground = "#90bbaa"
+    frame_color = "#2d493d"
+    highlight = "#4e7e6b"
+    timeout = 3
+
+[urgency_normal]
+    background = "#172620"
+    foreground = "#dfece7"
+    frame_color = "#4e7e6b"
+    highlight = "#f0c3cb"
+    timeout = 6
+    override_pause_level = 30
+
+[urgency_critical]
+    background = "#172620"
+    foreground = "#ff6b6b"
+    frame_color = "#ff6b6b"
+    highlight = "#ff6b6b"
+    timeout = 0
+    override_pause_level = 60
+
+[with_body]
+    body = "?*"
+    format = "<b>%s</b>\n<span foreground='#90bbaa'>%b</span>"
+
