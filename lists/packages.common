@@ -50,6 +50,7 @@ cmake
 gdb
 golang
 lua
+cargo
 ShellCheck
 tree-sitter-cli
 nodejs
