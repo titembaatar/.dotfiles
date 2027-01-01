@@ -21,6 +21,7 @@ alias lzd="lazydocker"
 
 alias rbash=". ~/.bashrc && . ~/.bash_profile"
 alias rdns="sudo systemctl restart systemd-resolved"
+alias rsshagent="systemctl --user restart proton_pass_ssh_agent.service"
 
 alias mdu="du -h --max-depth=1 ./"
 
