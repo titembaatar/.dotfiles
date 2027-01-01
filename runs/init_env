@@ -291,11 +291,11 @@ step_wireguard() {
 	if ! remote=$(ssh "${ssh_lan[@]}" worker1 mktemp -d); then
 		return 1
 	fi
-	if ! scp -q "${ssh_lan[@]}" "$DIR_ASSETS/wireguard/add-peer.sh" "worker1:$remote/"; then
+	if ! scp -q "${ssh_lan[@]}" "$DIR_ASSETS/wireguard/add_peer.sh" "worker1:$remote/"; then
 		return 1
 	fi
 	info "adding $NEW_HOSTNAME as $WG_ADDRESS on worker1 (doas password needed)"
-	if ! ssh -t "${ssh_lan[@]}" worker1 doas sh "$remote/add-peer.sh" \
+	if ! ssh -t "${ssh_lan[@]}" worker1 doas sh "$remote/add_peer.sh" \
 		"$NEW_HOSTNAME" "$(wg pubkey <<<"$WG_PRIVATE_KEY")" "$WG_ADDRESS" "$remote/result"; then
 		return 1
 	fi
